@@ -5,13 +5,14 @@ kind: Cluster
 metadata:
   name: &clusterName postgres16
 spec:
-  instances: 2
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.8
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.6
   primaryUpdateStrategy: unsupervised
   primaryUpdateMethod: switchover
   storage:
     size: 20Gi
-    storageClass: longhorn-cluster
+    storageClass: longhorn-cluster-best-effort
+    resizeInUseVolumes: false
   enableSuperuserAccess: true
   postgresql:
     parameters:
@@ -55,30 +56,6 @@ spec:
         secretAccessKey:
           name: cloudnative-pg-garage-secret
           key: CNPG_S3_SECRET_ACCESS_KEY
-
-  # Note: previousCluster needs to be set to the name of the previous
-  # cluster when recovering from an existing cnpg cluster
-  bootstrap:
-    initdb:
-      import:
-        schemaOnly: true
-        type: monolith
-        databases: ["*"]
-        roles: ["*"]
-        source:
-          externalCluster: &sourceCluster vacuum2
-  # Note: externalClusters is needed when recovering from an existing cnpg cluster
-  externalClusters:
-    - name: *sourceCluster
-      connectionParameters:
-        host: vacuum2.${SECRET_DOMAIN_INT}
-        user: postgres
-        dbname: postgres
-        port: "5432"
-        sslmode: prefer
-      password:
-        key: password
-        name: pgsql-vacuum-postgres
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/scheduledbackup_v1.json
 apiVersion: postgresql.cnpg.io/v1
