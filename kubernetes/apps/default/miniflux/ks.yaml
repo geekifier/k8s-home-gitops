@@ -17,6 +17,7 @@ spec:
     substitute:
       APP: *app
       GATUS_HOST: rss
+      GATUS_PATH: "/healthcheck"
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
