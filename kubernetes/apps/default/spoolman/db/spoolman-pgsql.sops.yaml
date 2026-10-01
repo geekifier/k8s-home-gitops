@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: spoolman-pgsql
+  labels:
+    cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+  username: <redacted:spoolman-pgsql/username>
+  password: <redacted:spoolman-pgsql/password>

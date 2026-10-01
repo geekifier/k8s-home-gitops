@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: miniflux-pgsql
+  labels:
+    cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+  username: <redacted:miniflux-pgsql/username>
+  password: <redacted:miniflux-pgsql/password>
