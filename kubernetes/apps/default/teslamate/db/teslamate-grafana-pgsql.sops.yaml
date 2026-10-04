@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: teslamate-grafana-pgsql
+  labels:
+    cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+  username: <redacted:teslamate-grafana-pgsql/username>
+  password: <redacted:teslamate-grafana-pgsql/password>
