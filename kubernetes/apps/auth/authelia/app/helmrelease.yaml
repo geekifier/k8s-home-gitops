@@ -47,6 +47,7 @@ spec:
               AUTHELIA_SESSION_SECRET_FILE: /config/secrets/AUTHELIA_SESSION_SECRET
               AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /config/secrets/AUTHELIA_STORAGE_ENCRYPTION_KEY
               AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE: /config/secrets/AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD
+              AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE: /config/secrets/AUTHELIA_NOTIFIER_SMTP_PASSWORD
               AUTHELIA_AUTHENTICATION_BACKEND_LDAP_USER:
                 secretKeyRef:
                   name: authelia-file-secret
@@ -55,6 +56,18 @@ spec:
                 secretKeyRef:
                   name: authelia-file-secret
                   key: AUTHELIA_AUTHENTICATION_BACKEND_LDAP_USERS_FILTER
+              AUTHELIA_NOTIFIER_SMTP_ADDRESS:
+                secretKeyRef:
+                  name: authelia-file-secret
+                  key: AUTHELIA_NOTIFIER_SMTP_ADDRESS
+              AUTHELIA_NOTIFIER_SMTP_USERNAME:
+                secretKeyRef:
+                  name: authelia-file-secret
+                  key: AUTHELIA_NOTIFIER_SMTP_USERNAME
+              AUTHELIA_NOTIFIER_SMTP_SENDER:
+                secretKeyRef:
+                  name: authelia-file-secret
+                  key: AUTHELIA_NOTIFIER_SMTP_SENDER
             probes:
               liveness: &probes
                 enabled: true

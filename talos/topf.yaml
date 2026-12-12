@@ -5,7 +5,7 @@ clusterEndpoint: https://192.168.1.80:6443
 talosVersion: v1.14.6
 # Keep in sync with tuppr's KubernetesUpgrade; Renovate updates both in the same PR.
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetesVersion: v1.36.6
+kubernetesVersion: v1.36.8
 # Image factory schematic: siderolabs/intel-ucode, siderolabs/iscsi-tools, siderolabs/util-linux-tools
 # https://factory.talos.dev/schematics/36cd6536eaec8ba802be2d38974108359069cedba8857302f69792b26b87c010
 schematicId: 36cd6536eaec8ba802be2d38974108359069cedba8857302f69792b26b87c010
