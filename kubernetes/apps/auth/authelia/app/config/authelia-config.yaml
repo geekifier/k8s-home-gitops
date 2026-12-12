@@ -107,6 +107,8 @@ access_control:
       resources:
         - '^/([\w-]+/)*(manifest|site)\.webmanifest$'
       policy: bypass
+    - domain: "longhorn.${SECRET_DOMAIN_INT}"
+      policy: two_factor
     - domain: "*.${SECRET_DOMAIN_INT}"
       policy: one_factor
 
@@ -141,11 +143,10 @@ storage:
     tls:
       skip_verify: true
 
-# TODO: configure this
 notifier:
   disable_startup_check: true
-  filesystem:
-    filename: /tmp/notify.txt
+  smtp:
+    identifier: auth-k8s.${SECRET_DOMAIN_INT}
 
 webauthn:
   disable: false

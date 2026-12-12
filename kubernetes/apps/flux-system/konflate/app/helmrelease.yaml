@@ -10,7 +10,7 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.6.6
+    tag: 0.7.2
   url: oci://ghcr.io/home-operations/charts/konflate
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/CustomResourceDefinition/catalog/main/schema/helm.toolkit.fluxcd.io/helmrelease_v2.json
@@ -38,6 +38,7 @@ spec:
       publicUrl: https://konflate.${SECRET_DOMAIN_INT}
       kubeVersion: "{{ .Capabilities.KubeVersion.Version }}"
       verifyImages: true
+      maxDiffConcurrency: 2
       # Read-only MCP endpoint at /mcp; the konflate-mcp route checks ServiceAccount tokens.
       mcp: true
       # Copy-to-merge command shown in the UI (konflate never runs it); rebase-only repo.
@@ -75,6 +76,9 @@ spec:
       accessModes:
         - ReadWriteOnce
       size: 5Gi
+    resources:
+      limits:
+        memory: 2Gi
     monitoring:
       serviceMonitor:
         enabled: true
