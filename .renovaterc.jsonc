@@ -45,14 +45,6 @@
       "transformTemplates": [
         "{\"releases\": [$[type = 'dir'].{\"version\": name}]}"
       ]
-    },
-    // The CoreDNS version required by the redis_cache plugin's default branch.
-    "redis-cache-plugin-coredns": {
-      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/dragoangel/coredns-redis-cache-plugin/HEAD/go.mod",
-      "format": "plain",
-      "transformTemplates": [
-        "{\"releases\": [releases.$match(version, /^(?:require\\s+)?github\\.com\\/coredns\\/coredns\\s+(v[0-9][^\\s]*)/).{\"version\": groups[0]}]}"
-      ]
     }
   },
   "packageRules": [
@@ -461,14 +453,16 @@
       ]
     },
     {
-      "description": "Follow the redis_cache plugin's CoreDNS pin",
+      "description": "CoreDNS for the redis_cache resolver image",
       "matchDatasources": [
-        "custom.redis-cache-plugin-coredns"
+        "go"
       ],
-      "versioning": "semver",
+      "matchPackageNames": [
+        "github.com/coredns/coredns"
+      ],
       "sourceUrl": "https://github.com/coredns/coredns",
       "prBodyNotes": [
-        "Version taken from the `github.com/coredns/coredns` requirement in [the redis_cache plugin's go.mod](https://github.com/dragoangel/coredns-redis-cache-plugin/blob/HEAD/go.mod)."
+        "Check that [the redis_cache plugin](https://github.com/dragoangel/coredns-redis-cache-plugin) builds and passes its tests against this CoreDNS version; its `go.mod` may pin an older one."
       ]
     },
     {

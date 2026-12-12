@@ -78,7 +78,7 @@ spec:
           config:
             image:
               repository: ghcr.io/nginx/nginx-unprivileged
-              tag: 1.31.9-alpine@sha256:60214a103e6f38e953ff957f34b1f2e97a9db801ab2df3821da955d0fe6cadd6
+              tag: 1.31.11-alpine@sha256:0f745d7ec5cb09d75655840bbb697623f07feff3a35c5d9125c2275639c5bf55
             env:
               TZ: ${CLUSTER_TZ}
 
