@@ -1,0 +1,26 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: gitea
+spec:
+  cluster:
+    name: postgres17
+  name: gitea
+  login: true
+  passwordSecret:
+    name: gitea-pgsql
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: gitea
+spec:
+  cluster:
+    name: postgres17
+  name: gitea
+  owner: gitea
+  schemas:
+    - name: public
+      owner: gitea
+      ensure: present
