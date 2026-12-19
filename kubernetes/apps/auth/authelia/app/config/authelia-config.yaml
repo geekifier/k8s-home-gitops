@@ -63,6 +63,13 @@ access_control:
       resources:
         - "^/api([/?].*)?$"
       policy: bypass
+    # Gitea Git smart HTTP, LFS and API (Gitea checks access tokens)
+    - domain: "git.${SECRET_DOMAIN_INT}"
+      resources:
+        - "^/[^/?]+/[^/?]+/(info/refs|git-upload-pack|git-receive-pack)([?].*)?$"
+        - "^/[^/?]+/[^/?]+/info/lfs/"
+        - "^/api/(v1/|healthz([?].*)?$)"
+      policy: bypass
     # Grafana HTTP and app-platform APIs (gcx)
     - domain: "grafana-k8s.${SECRET_DOMAIN_INT}"
       resources:

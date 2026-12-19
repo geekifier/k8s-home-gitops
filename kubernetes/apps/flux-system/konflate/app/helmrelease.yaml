@@ -31,6 +31,11 @@ spec:
     remediation:
       retries: 3
   values:
+    # Fork build of 0.7.2 with the home-operations/flate#1834 fix.
+    image:
+      repository: ghcr.io/geekifier/konflate
+      tag: 0.7.2-flate.2aaa658
+      digest: sha256:ccf164d2bddc78ed09ec823265c909fcdfc8f4b3b2eae8ec56ac1d65b85c1328
     config:
       repo: github://geekifier/xenu-ng
       statusChecks: true
