@@ -14,6 +14,18 @@ pre-commit:
     sops-encrypted:
       glob: "**/?*.sops.{yaml,yml}"
       run: mise exec -- scripts/check-sops-encrypted.sh {staged_files}
+    flate-supply:
+      glob:
+        - "kubernetes/**/*.{yaml,yml}"
+        - "scripts/flate-supply.sh"
+      run: >-
+        mise exec -- scripts/flate-supply.sh --write &&
+        git add kubernetes/apps/flux-system/konflate/app/flate-supply.yaml
     cosign-identity:
       glob: "{kubernetes,bootstrap}/**/*.{yaml,yml}"
       run: mise exec -- scripts/check-cosign-identity.sh {staged_files}
+    secrets:
+      run: >-
+        set -o pipefail &&
+        git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+        mise exec -- betterleaks stdin --git-diff --log-level warn --redact --no-banner
