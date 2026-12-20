@@ -11,7 +11,7 @@ spec:
     operation: copy
   url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack
   ref:
-    tag: 0.98.1
+    tag: 0.100.2
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/CustomResourceDefinition/catalog/main/schema/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -23,8 +23,9 @@ spec:
     crds: CreateReplace
   upgrade:
     crds: CreateReplace
-    remediation:
-      retries: -1
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 5m
   dependsOn:
     - name: longhorn-release
       namespace: longhorn-system
@@ -81,6 +82,29 @@ spec:
           enabled: false
         victoriametrics-operator:
           enabled: false
+        # kube-prometheus dashboards, opt-in since chart 0.100
+        k8s-resources-cluster:
+          enabled: true
+        k8s-resources-namespace:
+          enabled: true
+        k8s-resources-node:
+          enabled: true
+        k8s-resources-nodes-overview:
+          enabled: true
+        k8s-resources-pod:
+          enabled: true
+        k8s-resources-workload:
+          enabled: true
+        k8s-resources-workloads-namespace:
+          enabled: true
+        node-cluster-rsrc-use:
+          enabled: true
+        node-rsrc-use:
+          enabled: true
+        nodes:
+          enabled: true
+        persistentvolumesusage:
+          enabled: true
         alertmanager-overview:
           enabled: false
         grafana-overview:

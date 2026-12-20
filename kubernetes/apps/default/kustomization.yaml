@@ -24,3 +24,4 @@ resources:
   - ./profilarr/ks.yaml
   - ./archivis/ks.yaml
   - ./isponsorblocktv/ks.yaml
+  - ./gitea/ks.yaml

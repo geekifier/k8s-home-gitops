@@ -63,6 +63,13 @@ access_control:
       resources:
         - "^/api([/?].*)?$"
       policy: bypass
+    # Gitea Git smart HTTP, LFS and API (Gitea checks access tokens)
+    - domain: "git.${SECRET_DOMAIN_INT}"
+      resources:
+        - "^/[^/?]+/[^/?]+/(info/refs|git-upload-pack|git-receive-pack)([?].*)?$"
+        - "^/[^/?]+/[^/?]+/info/lfs/"
+        - "^/api/(v1/|healthz([?].*)?$)"
+      policy: bypass
     # Grafana HTTP and app-platform APIs (gcx)
     - domain: "grafana-k8s.${SECRET_DOMAIN_INT}"
       resources:
@@ -107,6 +114,8 @@ access_control:
       resources:
         - '^/([\w-]+/)*(manifest|site)\.webmanifest$'
       policy: bypass
+    - domain: "git.${SECRET_DOMAIN_INT}"
+      policy: two_factor
     - domain: "longhorn.${SECRET_DOMAIN_INT}"
       policy: two_factor
     - domain: "*.${SECRET_DOMAIN_INT}"
@@ -147,6 +156,9 @@ notifier:
   disable_startup_check: true
   smtp:
     identifier: auth-k8s.${SECRET_DOMAIN_INT}
+
+totp:
+  disable: true
 
 webauthn:
   disable: false

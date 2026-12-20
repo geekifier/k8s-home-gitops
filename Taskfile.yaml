@@ -9,6 +9,7 @@ vars:
   BOOTSTRAP_DIR: "{{.ROOT_DIR}}/bootstrap"
   KUBERNETES_DIR: "{{.ROOT_DIR}}/kubernetes"
   SCRIPTS_DIR: "{{.ROOT_DIR}}/scripts"
+  FLATE_SUPPLY: "{{.KUBERNETES_DIR}}/apps/flux-system/konflate/app/flate-supply.yaml"
   TALOS_DIR: "{{.ROOT_DIR}}/talos"
   PRIVATE_DIR: "{{.ROOT_DIR}}/.private"
   TALOSCONFIG: "{{.ROOT_DIR}}/talos/talosconfig"
@@ -44,6 +45,14 @@ tasks:
       - test -f {{.KUBECONFIG}}
       - which flux
 
+  flate-supply:
+    desc: Refresh the placeholder secrets flate and konflate render with
+    silent: true
+    cmd: "{{.SCRIPTS_DIR}}/flate-supply.sh --write"
+    preconditions:
+      - which flate
+      - which yq
+
   test:
     desc: Use flate to validate the workdir configuration
     summary: |
@@ -51,20 +60,19 @@ tasks:
       Failures include the last 40 log lines (up to 300 characters per line).
       Use `task test VERBOSE=1` to stream the full output instead.
     silent: true
+    deps: [flate-supply]
     env:
       FLATE_TEST_VERBOSE: '{{.VERBOSE | default "0"}}'
     cmd: |
       if [ "$FLATE_TEST_VERBOSE" = "1" ]; then
-        "{{.SCRIPTS_DIR}}/flate-supply.sh" |
-          flate test all --path "{{.KUBERNETES_DIR}}/flux/cluster" --supply - --strict-substitutions
+        flate test all --path "{{.KUBERNETES_DIR}}/flux/cluster" --supply "{{.FLATE_SUPPLY}}" --strict-substitutions
         exit
       fi
       test_tmpdir=${TMPDIR:-/tmp}
       test_log=$(mktemp "${test_tmpdir%/}/flate-test.XXXXXX") || exit 1
       printf 'Validating configuration...\nFull log:\n%s\n\n' "$test_log"
-      if "{{.SCRIPTS_DIR}}/flate-supply.sh" |
-        flate test all --path "{{.KUBERNETES_DIR}}/flux/cluster" --supply - --strict-substitutions \
-          >"$test_log" 2>&1; then
+      if flate test all --path "{{.KUBERNETES_DIR}}/flux/cluster" --supply "{{.FLATE_SUPPLY}}" --strict-substitutions \
+        >"$test_log" 2>&1; then
         echo "Validation: PASS"
       else
         test_status=$?
@@ -79,9 +87,8 @@ tasks:
 
   build-all:
     desc: Use flate to build all KS and HR resources
-    cmd: |
-      "{{.SCRIPTS_DIR}}/flate-supply.sh" |
-        flate build all --path "{{.KUBERNETES_DIR}}/flux/cluster" --supply - --strict-substitutions
+    deps: [flate-supply]
+    cmd: flate build all --path "{{.KUBERNETES_DIR}}/flux/cluster" --supply "{{.FLATE_SUPPLY}}" --strict-substitutions
     preconditions:
       - which flate
       - which yq
@@ -127,9 +134,9 @@ tasks:
 
   local-diff-hr:
     desc: Use flate to diff HelmRelease resources against origin/master
+    deps: [flate-supply]
     cmd: |
-      "{{.SCRIPTS_DIR}}/flate-supply.sh" |
-      flate diff hr --path "{{.KUBERNETES_DIR}}/flux/cluster" --base origin/master --supply - \
+      flate diff hr --path "{{.KUBERNETES_DIR}}/flux/cluster" --base origin/master --supply "{{.FLATE_SUPPLY}}" \
       --skip-kinds Secret,CustomResourceDefinition,ValidatingWebhookConfiguration,MutatingWebhookConfiguration \
       --output diff | moor -lang=diff
     preconditions:
@@ -138,9 +145,9 @@ tasks:
       - which moor
   local-diff-ks:
     desc: Use flate to diff Kustomization resources against origin/master
+    deps: [flate-supply]
     cmd: |
-      "{{.SCRIPTS_DIR}}/flate-supply.sh" |
-      flate diff ks --path "{{.KUBERNETES_DIR}}/flux/cluster" --base origin/master --supply - \
+      flate diff ks --path "{{.KUBERNETES_DIR}}/flux/cluster" --base origin/master --supply "{{.FLATE_SUPPLY}}" \
       --skip-kinds CustomResourceDefinition --output diff | moor -lang=diff
     preconditions:
       - which flate

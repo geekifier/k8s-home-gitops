@@ -11,7 +11,5 @@ configMapGenerator:
   - name: authelia-cm
     files:
       - ./config/authelia-config.yaml
-configurations:
-  - ./kustomizeconfig.yaml
-# generatorOptions:
-#   disableNameSuffixHash: true
+generatorOptions:
+  disableNameSuffixHash: true
