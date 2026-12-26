@@ -21,8 +21,9 @@ spec:
       mc-deadly:
         # yaml-language-server: $schema=https://raw.githubusercontent.com/itzg/minecraft-server-charts/refs/heads/master/charts/minecraft/values.schema.json
         type: statefulset
-        # mc-router scales between 0 and 1; keep Helm from resetting it.
-        replicas: null
+        # mc-router starts it when a player joins and stops it when idle.
+        # Not 1: mc-router 1.53.1+ leaves a server started by Helm running until a player joins and leaves.
+        replicas: 0
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
@@ -30,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/itzg/minecraft-server
-              tag: 2026.12.0@sha256:a24eddcd8030a3d1debf24ab0a569203838481abf77bcf8225c9ee4254b066b1
+              tag: 2026.12.1@sha256:d71916ce6996a920963e385a9b48fb1888a96ca1c430e9a2290404f094d234c1
             env:
               TZ: ${CLUSTER_TZ}
               APP_SERVICE_PORT: &containerPort 25565
@@ -90,10 +91,13 @@ spec:
         type: ClusterIP
         annotations:
           "mc-router.itzg.me/externalServerName": "mc-deadly.${SECRET_DOMAIN_INT}"
+          "mc-router.itzg.me/autoScaleWaitTimeout": 3m
         ports:
           minecraft:
             port: *containerPort
     defaultPodOptions:
+      # Exceed STOP_SERVER_ANNOUNCE_DELAY (30s) + STOP_DURATION (60s).
+      terminationGracePeriodSeconds: 120
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

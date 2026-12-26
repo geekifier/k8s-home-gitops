@@ -29,11 +29,14 @@ spec:
         strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            ingress.policy.xenu.internal/lan: "true"
         containers:
           app:
             image:
               repository: ghcr.io/itzg/mc-router
-              tag: 1.53.0
+              tag: 1.58.8
             env:
               TZ: ${CLUSTER_TZ}
               APP_SERVICE_PORT: &containerPort 25565
@@ -43,6 +46,11 @@ spec:
               AUTO_SCALE_UP: "true"
               AUTO_SCALE_DOWN: "true"
               AUTO_SCALE_DOWN_AFTER: 15m
+              AUTO_SCALE_ASLEEP_MOTD: "§7Server is asleep\n§aJoin to wake"
+              AUTO_SCALE_LOADING_MOTD: "§eServer is waking up..."
+              # Hold logins during a wake; older routers and clients show the message instead.
+              AUTO_SCALE_WAKE_HOLD: 2m
+              AUTO_SCALE_WAKE_KICK_MESSAGE: Waking the server. Try again in a bit.
               KUBE_NAMESPACE: *namespace
             probes:
               startup:
