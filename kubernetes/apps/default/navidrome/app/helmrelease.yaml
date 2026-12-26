@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: deluan/navidrome
-              tag: "0.65.0"
+              tag: "0.66.0"
             env:
               TZ: ${CLUSTER_TZ}
               ND_LOGLEVEL: info

@@ -25,3 +25,4 @@ resources:
   - ./archivis/ks.yaml
   - ./isponsorblocktv/ks.yaml
   - ./gitea/ks.yaml
+  - ./atuin/ks.yaml

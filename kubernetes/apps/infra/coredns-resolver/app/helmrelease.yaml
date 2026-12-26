@@ -60,6 +60,7 @@ spec:
     replicaCount: 3
     podLabels:
       access.policy.xenu.internal/db.dragonfly-shared: "true"
+      ingress.policy.xenu.internal/lan: "true"
     # The image runs as non-root without file capabilities.
     podSecurityContext:
       runAsNonRoot: true
