@@ -9,6 +9,9 @@ pre-commit:
       glob: "**/*.{yaml,yml,json,jsonc,md,markdown}"
       run: mise exec -- dprint fmt --allow-no-files {staged_files}
       stage_fixed: true
+    ruff:
+      glob: "**/*.{py,pyi}"
+      run: mise exec -- ruff check --force-exclude {staged_files}
     context-budget:
       run: scripts/check-context-budget.sh --warn
     sops-encrypted:

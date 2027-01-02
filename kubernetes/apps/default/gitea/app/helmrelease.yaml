@@ -24,6 +24,9 @@ spec:
           reloader.stakater.com/auto: "true"
         replicas: 1
         strategy: Recreate
+        pod:
+          labels:
+            ingress.policy.xenu.internal/lan: "true"
         containers:
           app:
             image:

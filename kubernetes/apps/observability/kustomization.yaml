@@ -9,6 +9,7 @@ components:
 resources:
   - ./prometheus-operator-crds/ks.yaml
   - ./victoria-metrics/ks.yaml
+  - ./victoria-metrics-mcp/ks.yaml
   - ./grafana-alloy/ks.yaml
   - ./grafana-dashboards/kustomization.yaml
   - ./grafana-operator/ks.yaml

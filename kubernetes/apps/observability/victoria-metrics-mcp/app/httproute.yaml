@@ -1,0 +1,54 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/CustomResourceDefinition/catalog/main/schema/gateway.networking.k8s.io/httproute_v1.json
+# The victoria-metrics-mcp SecurityPolicy checks ServiceAccount tokens.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: victoria-metrics-mcp
+  labels:
+    auth.xenu.internal/method: token
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+      sectionName: https
+  hostnames:
+    - "vm-mcp.${SECRET_DOMAIN_INT}"
+  rules:
+    # vmsingle-victoria-metrics
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-VM-Instance
+                value: cluster
+            remove:
+              - Authorization
+      backendRefs:
+        - name: victoria-metrics-mcp
+          port: 8080
+    # vmsingle-external
+    - matches:
+        - path:
+            type: Exact
+            value: /external/mcp
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-VM-Instance
+                value: external
+            remove:
+              - Authorization
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /mcp
+      backendRefs:
+        - name: victoria-metrics-mcp
+          port: 8080

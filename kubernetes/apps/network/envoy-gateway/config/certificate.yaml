@@ -11,6 +11,7 @@ spec:
     kind: ClusterIssuer
   privateKey:
     algorithm: ECDSA
+    size: 384
   secretName: envoy-internal-tls
   usages: ["digital signature"]
 ---
@@ -27,5 +28,6 @@ spec:
     kind: ClusterIssuer
   privateKey:
     algorithm: ECDSA
+    size: 384
   secretName: envoy-external-tls
   usages: ["digital signature"]

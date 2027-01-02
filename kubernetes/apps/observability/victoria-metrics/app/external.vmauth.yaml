@@ -18,7 +18,17 @@ spec:
       - vme.${SECRET_DOMAIN_INT}
   unauthorizedUserAccessSpec:
     targetRefs:
+      # Set by the victoria-metrics-mcp routes.
+      - crd:
+          kind: VMSingle
+          name: victoria-metrics
+          namespace: observability
+        src_headers:
+          - "X-VM-Instance: cluster"
       - crd:
           kind: VMSingle
           name: external
           namespace: observability
+        # Includes the bare root, which vmauth matches as an empty path.
+        paths:
+          - "/?.*"

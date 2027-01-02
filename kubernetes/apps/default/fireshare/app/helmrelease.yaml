@@ -1,0 +1,165 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app fireshare
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template-v5
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    controllers:
+      fireshare:
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: docker.io/shaneisrael/fireshare
+              tag: 2.2.0-lite@sha256:aac8cff97fa2efa67935b54a6aa8dcc37bacbf2f3bc159d9f1ea089b3f5d2927
+            env:
+              TZ: ${CLUSTER_TZ}
+              DOMAIN: "clips.${SECRET_DOMAIN_INT}"
+              FIRESHARE_PORT: &port 8080
+              PUID: 1000
+              PGID: 1000
+              SECURE_COOKIES: true
+              # Envoy and the bundled nginx
+              LOGIN_IP_WHITELIST_TRUSTED_PROXIES: 2
+              # Serve originals only
+              ENABLE_TRANSCODING: false
+              ENABLE_AUDIO_TRACKS: false
+              ENABLE_LIVE_STREAMING: false
+              GAME_SUGGESTIONS: false
+              # Clips are managed on the NAS
+              ALLOW_PUBLIC_UPLOAD: false
+              ALLOW_PUBLIC_FOLDER_SELECTION: false
+              ALLOW_PUBLIC_GAME_TAG: false
+              SHOW_ADMIN_UPLOAD: false
+              VIDEO_DEFAULTS_PRIVATE: true
+              COMMENTS_ENABLED: false
+              SIDEBAR_PAGES: home,videos,tags,folders,collections
+            envFrom:
+              - secretRef:
+                  name: fireshare-secret
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+                  failureThreshold: 36
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 15
+                  timeoutSeconds: 3
+                  failureThreshold: 4
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+            resources:
+              requests:
+                cpu: 10m
+                memory: 192Mi
+              limits:
+                memory: 512Mi
+            # The entrypoint sets up PUID/PGID as root, then drops to them
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+                add: ["CHOWN", "DAC_OVERRIDE", "SETGID", "SETUID"]
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: *port
+    networkpolicies:
+      app:
+        controller: *app
+        policyTypes:
+          - Ingress
+        rules:
+          ingress:
+            - from:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: network
+                  podSelector:
+                    matchLabels:
+                      gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+              ports:
+                - port: *port
+                  protocol: TCP
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/href: "https://{{ index .Values.route.app.hostnames 0 }}"
+          gethomepage.dev/pod-selector: app.kubernetes.io/name=fireshare
+          gethomepage.dev/group: Media
+          gethomepage.dev/name: Clips
+          gethomepage.dev/icon: fireshare
+        labels:
+          auth.xenu.internal/method: app
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+        hostnames:
+          - "clips.${SECRET_DOMAIN_INT}"
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        size: 5Gi
+        accessMode: ReadWriteOnce
+        storageClass: longhorn-standard
+        advancedMounts:
+          fireshare:
+            app:
+              - path: /data
+                subPath: data
+              - path: /processed
+                subPath: processed
+      clips:
+        type: persistentVolumeClaim
+        existingClaim: smb-public-pvc
+        globalMounts:
+          - path: /videos
+            subPath: Media/Videos/Clips
+            readOnly: true
+      images:
+        type: emptyDir

@@ -11,6 +11,7 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/gatus/internal
+    - ../../../../components/serviceaccount-jwks
   interval: 1h
   path: ./kubernetes/apps/flux-system/konflate/app
   postBuild:

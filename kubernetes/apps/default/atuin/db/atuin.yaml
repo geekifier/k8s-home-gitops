@@ -1,0 +1,26 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: atuin
+spec:
+  cluster:
+    name: postgres17
+  name: atuin
+  login: true
+  passwordSecret:
+    name: atuin-pgsql
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: atuin
+spec:
+  cluster:
+    name: postgres17
+  name: atuin
+  owner: atuin
+  schemas:
+    - name: public
+      owner: atuin
+      ensure: present

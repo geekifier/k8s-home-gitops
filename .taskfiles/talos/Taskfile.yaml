@@ -101,6 +101,6 @@ tasks:
     desc: Resets nodes back to maintenance mode
     dir: "{{.TALOS_DIR}}"
     prompt: This will destroy your cluster and reset the nodes back to maintenance mode... continue?
-    cmd: topf reset --confirm=false {{if eq .CLI_FORCE true}}--full{{end}}
+    cmd: topf reset --confirm=false --graceful=false --reboot{{if ne .CLI_FORCE true}} --system-labels-to-wipe STATE,EPHEMERAL{{end}}
     preconditions:
       - which topf
